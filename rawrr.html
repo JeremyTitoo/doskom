@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JasaRukun — Direktori Jasa Lokal Terverifikasi</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo"><i class="fa-solid fa-handshake-angle"></i></div>
+          <div>
+            <h1>JasaRukun</h1>
+            <p class="subtitle">Direktori Jasa Lokal Terverifikasi</p>
+          </div>
+        </div>
+        <select id="radiusSelect" class="radius-select" aria-label="Pilih Radius">
+          <option value="1">Radius 1 km</option>
+          <option value="2">Radius 2 km</option>
+          <option value="3" selected>Radius 3 km</option>
+        </select>
+      </div>
+      <div class="location-bar">
+        <i class="fa-solid fa-location-dot"></i>
+        <span id="headerLocation">Sekitar Kampus UDINUS, Semarang Tengah</span>
+      </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="app-content">
+      <!-- TAB 1: BERANDA -->
+      <section id="tab-home" class="tab-panel active">
+        <div class="search-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="searchInput" placeholder="Cari tambal ban, tukang kunci, angkut kos..." />
+        </div>
+
+        <button id="emergencyToggle" class="emergency-banner" type="button">
+          <div>
+            <strong><i class="fa-solid fa-triangle-exclamation"></i> Butuh Bantuan Darurat 24 Jam?</strong>
+            <small>Ketuk untuk menampilkan jasa siaga terdekat</small>
+          </div>
+          <span class="pill-toggle">OFF</span>
+        </button>
+
+        <div class="category-chips" id="categoryChips">
+          <button class="chip active" data-cat="Semua">Semua</button>
+          <button class="chip" data-cat="Tambal Ban">Tambal Ban</button>
+          <button class="chip" data-cat="Tukang Kunci">Tukang Kunci</button>
+          <button class="chip" data-cat="Angkut Kos">Angkut Kos</button>
+          <button class="chip" data-cat="Servis AC">Servis AC</button>
+        </div>
+
+        <div class="section-title">
+          <h2>Penyedia Jasa Terdekat</h2>
+          <span id="resultCount">0 layanan</span>
+        </div>
+
+        <div id="serviceList" class="service-list"></div>
+      </section>
+
+      <!-- TAB 2: PETA RADIUS -->
+      <section id="tab-map" class="tab-panel">
+        <div class="map-card">
+          <h2>Peta Radius Hyper-Local</h2>
+          <p class="muted">Menampilkan sebaran mitra terverifikasi RT/RW di sekitar lokasimu.</p>
+          <div class="radar-map">
+            <div class="ring ring-3"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-1"></div>
+            <div class="user-pin" title="Lokasimu"><i class="fa-solid fa-user"></i></div>
+            <div id="mapPins"></div>
+          </div>
+          <div class="map-legend">
+            <span><i class="dot dot-teal"></i> Reguler</span>
+            <span><i class="dot dot-orange"></i> Siaga 24 Jam</span>
+            <span><i class="dot dot-navy"></i> Posisimu</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DAFTAR MITRA -->
+      <section id="tab-register" class="tab-panel">
+        <div class="form-card">
+          <h2>Daftar Sebagai Mitra JasaRukun</h2>
+          <p class="muted">Terbuka untuk warga & pekerja lepas di sekitar kos/kampus. Data baru akan langsung muncul di Beranda.</p>
+          <form id="registerForm">
+            <label for="mName">Nama Penyedia / Usaha</label>
+            <input type="text" id="mName" placeholder="Contoh: Mas Budi Kunci" required />
+
+            <label for="mCategory">Kategori Jasa</label>
+            <select id="mCategory" required>
+              <option value="Tambal Ban">Tambal Ban</option>
+              <option value="Tukang Kunci">Tukang Kunci</option>
+              <option value="Angkut Kos">Angkut Kos</option>
+              <option value="Servis AC">Servis AC</option>
+            </select>
+
+            <label for="mPrice">Estimasi Tarif Dasar</label>
+            <input type="text" id="mPrice" placeholder="Contoh: Mulai Rp20.000" required />
+
+            <label for="mDist">Jarak Perkiraan (km, maks 3)</label>
+            <input type="number" id="mDist" min="0.1" max="3" step="0.1" value="1.2" required />
+
+            <label for="mVerifier">Pengurus Verifikasi (RT/RW)</label>
+            <input type="text" id="mVerifier" placeholder="Contoh: RT 03 / RW 05 Pendrikan" required />
+
+            <label for="mPhone">Nomor WhatsApp</label>
+            <input type="tel" id="mPhone" placeholder="Contoh: 6281234567890" required />
+
+            <label class="checkbox-row">
+              <input type="checkbox" id="mEmergency" />
+              <span>Tersedia untuk panggilan darurat 24 jam</span>
+            </label>
+
+            <button type="submit" class="btn-primary">Simpan & Tampilkan di Beranda</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: PROFIL & DAFTAR PENGGUNA -->
+      <section id="tab-profile" class="tab-panel">
+        <!-- Tampilan Jika Belum Daftar / Login -->
+        <div id="authCard" class="form-card">
+          <h2>Daftar Akun Pengguna</h2>
+          <p class="muted">Buat profil agar nama & alamatmu otomatis terisi saat memesan jasa lewat WhatsApp.</p>
+          <form id="userRegisterForm">
+            <label for="uName">Nama Lengkap</label>
+            <input type="text" id="uName" placeholder="Contoh: Jeremy Thomas Tito" required />
+
+            <label for="uPhone">Nomor WhatsApp / HP</label>
+            <input type="tel" id="uPhone" placeholder="Contoh: 081234567890" required />
+
+            <label for="uRole">Status Pengguna</label>
+            <select id="uRole" required>
+              <option value="Mahasiswa / Anak Kos">Mahasiswa / Anak Kos</option>
+              <option value="Warga Setempat">Warga Setempat</option>
+              <option value="Pemilik Kos">Pemilik Kos</option>
+            </select>
+
+            <label for="uAddress">Alamat / Nama Kos & RT/RW</label>
+            <input type="text" id="uAddress" placeholder="Contoh: Kos Melati, Pendrikan Kidul RT 02" required />
+
+            <button type="submit" class="btn-primary" style="margin-top: 14px;">
+              <i class="fa-solid fa-user-check"></i> Buat Profil Sekarang
+            </button>
+          </form>
+        </div>
+
+        <!-- Tampilan Jika Sudah Login -->
+        <div id="profileView" class="profile-card hidden">
+          <div class="profile-header">
+            <div class="avatar-circle" id="profileInitials">JT</div>
+            <div>
+              <h2 id="profileName">-</h2>
+              <span class="badge-verified" id="profileRole">-</span>
+            </div>
+          </div>
+
+          <div class="profile-details">
+            <div class="detail-row">
+              <i class="fa-brands fa-whatsapp"></i>
+              <div>
+                <small>Nomor WhatsApp</small>
+                <p id="profilePhone">-</p>
+              </div>
+            </div>
+            <div class="detail-row">
+              <i class="fa-solid fa-location-dot"></i>
+              <div>
+                <small>Alamat / Area Kos</small>
+                <p id="profileAddress">-</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="history-box">
+            <h3><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Jasa Dihubungi</h3>
+            <ul id="historyList" class="history-list">
+              <li class="muted">Belum ada layanan yang dihubungi.</li>
+            </ul>
+          </div>
+
+          <button id="logoutBtn" class="btn-outline-danger" type="button">
+            <i class="fa-solid fa-right-from-bracket"></i> Keluar / Ganti Akun
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Navigasi Bawah -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="tab-home">
+        <i class="fa-solid fa-house"></i>
+        <span>Beranda</span>
+      </button>
+      <button class="nav-item" data-target="tab-map">
+        <i class="fa-solid fa-map-location-dot"></i>
+        <span>Peta</span>
+      </button>
+      <button class="nav-item" data-target="tab-register">
+        <i class="fa-solid fa-store"></i>
+        <span>Mitra</span>
+      </button>
+      <button class="nav-item" data-target="tab-profile">
+        <i class="fa-solid fa-user"></i>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Detail Jasa -->
+  <div id="detailModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <button id="closeModal" class="modal-close" aria-label="Tutup">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
