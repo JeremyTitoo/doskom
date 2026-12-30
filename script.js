@@ -1,3 +1,4 @@
+
 let services = [
   {
     id: 1,
@@ -7,7 +8,7 @@ let services = [
     distance: 0.6,
     rating: 4.9,
     verifier: "RT 02 / RW 04 Pendrikan Kidul",
-    phone: "6281234567001",
+    phone: "6285349815775",
     emergency: true,
     note: "Siaga panggilan tambal ban motor bocor di area kos & kampus.",
     pos: { top: "30%", left: "35%" }
@@ -20,7 +21,7 @@ let services = [
     distance: 1.1,
     rating: 4.8,
     verifier: "RT 05 / RW 02 Imam Bonjol",
-    phone: "6281234567002",
+    phone: "6285349815775",
     emergency: true,
     note: "Buka kunci kamar kos terkunci & duplikat kunci cepat.",
     pos: { top: "68%", left: "66%" }
@@ -33,7 +34,7 @@ let services = [
     distance: 1.8,
     rating: 4.9,
     verifier: "RT 01 / RW 03 Sekayu",
-    phone: "6281234567003",
+    phone: "6285349815775",
     emergency: false,
     note: "Pakai mobil pick-up kecil, cocok untuk pindahan dalam kota.",
     pos: { top: "24%", left: "72%" }
@@ -46,7 +47,7 @@ let services = [
     distance: 2.5,
     rating: 4.7,
     verifier: "RT 04 / RW 01 Miroto",
-    phone: "6281234567004",
+    phone: "6285349815775",
     emergency: false,
     note: "Cuci AC, tambah freon, dan perbaikan kipas angin kamar kos.",
     pos: { top: "74%", left: "26%" }
@@ -57,8 +58,8 @@ let activeCategory = "Semua";
 let emergencyOnly = false;
 let maxRadius = 3;
 
-let currentUser = JSON.parse(localStorage.getItem("jasarukun_user")) || null;
-let orderHistory = JSON.parse(localStorage.getItem("jasarukun_history")) || [];
+let currentUser = JSON.parse(localStorage.getItem("sinibantu_user")) || null;
+let orderHistory = JSON.parse(localStorage.getItem("sinibantu_history")) || [];
 
 const serviceListEl = document.getElementById("serviceList");
 const resultCountEl = document.getElementById("resultCount");
@@ -164,7 +165,7 @@ function openDetail(id) {
     ? ` Saya ${currentUser.name} (${currentUser.address}).`
     : "";
   const waMessage = encodeURIComponent(
-    `Halo ${s.name}, saya menemukan kontak Anda di JasaRukun dan butuh bantuan ${s.category}.${senderInfo}`
+    `Halo ${s.name}, saya menemukan kontak Anda di SiniBantu dan butuh bantuan ${s.category}.${senderInfo}`
   );
 
   modalBody.innerHTML = `
@@ -189,7 +190,7 @@ function saveHistory(name, category) {
   const time = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
   orderHistory.unshift({ name, category, time });
   if (orderHistory.length > 5) orderHistory.pop();
-  localStorage.setItem("jasarukun_history", JSON.stringify(orderHistory));
+  localStorage.setItem("sinibantu_history", JSON.stringify(orderHistory));
   renderProfile();
   showToast(`Membuka WhatsApp ${name}`);
 }
@@ -289,7 +290,7 @@ registerForm.addEventListener("submit", (e) => {
     verifier: document.getElementById("mVerifier").value.trim(),
     phone: document.getElementById("mPhone").value.trim(),
     emergency: document.getElementById("mEmergency").checked,
-    note: "Mitra baru terdaftar melalui aplikasi JasaRukun.",
+    note: "Mitra baru terdaftar melalui aplikasi SiniBantu.",
     pos: {
       top: `${20 + Math.floor(Math.random() * 55)}%`,
       left: `${20 + Math.floor(Math.random() * 55)}%`
@@ -311,7 +312,7 @@ userRegisterForm.addEventListener("submit", (e) => {
     role: document.getElementById("uRole").value,
     address: document.getElementById("uAddress").value.trim()
   };
-  localStorage.setItem("jasarukun_user", JSON.stringify(currentUser));
+  localStorage.setItem("sinibantu_user", JSON.stringify(currentUser));
   userRegisterForm.reset();
   renderProfile();
   showToast(`Selamat datang, ${currentUser.name}!`, "fa-user-check");
@@ -320,7 +321,7 @@ userRegisterForm.addEventListener("submit", (e) => {
 logoutBtn.addEventListener("click", () => {
   if (!confirm("Keluar dari profil saat ini?")) return;
   currentUser = null;
-  localStorage.removeItem("jasarukun_user");
+  localStorage.removeItem("sinibantu_user");
   renderProfile();
   showToast("Berhasil keluar dari akun", "fa-right-from-bracket");
 });
